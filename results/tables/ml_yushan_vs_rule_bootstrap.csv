@@ -1,0 +1,9 @@
+model,stat,mean,lo,hi
+LR5,dkappa,0.005,-0.007,0.019
+LR5,dauc,0.007,0.0,0.012
+LRx,dkappa,0.037,0.02,0.057
+LRx,dauc,0.025,0.019,0.031
+RF,dkappa,0.036,0.019,0.053
+RF,dauc,0.027,0.021,0.034
+HGB,dkappa,0.033,0.011,0.056
+HGB,dauc,0.023,0.015,0.031

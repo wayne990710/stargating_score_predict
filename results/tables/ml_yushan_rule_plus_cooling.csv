@@ -1,0 +1,4 @@
+﻿model,kappa,precision,recall,pred_clear,humid_recall,humid_precision,dkappa,dkappa_lo,dkappa_hi,cut_median,cut_min,cut_max
+規則,0.597,0.733,0.826,0.474,0.0,,,,,,,
+規則或降溫 dt3,0.603,0.728,0.846,0.489,0.216,0.541,0.005,0.0,0.012,-3.7,-3.7,-3.7
+規則或降溫 cool12,0.6,0.729,0.84,0.485,0.163,0.51,0.002,-0.005,0.012,-12.6,-12.6,-12.6

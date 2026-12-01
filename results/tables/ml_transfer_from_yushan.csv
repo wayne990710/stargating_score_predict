@@ -1,0 +1,4 @@
+station,name,n,obs_clear,RULE_auc_within_month,LR5_auc_within_month,LR5_mean_prob,LRx_auc_within_month,LRx_mean_prob,RF_auc_within_month,RF_mean_prob,HGB_auc_within_month,HGB_mean_prob
+467530,阿里山,10224,0.312,0.774,0.789,0.226,0.801,0.196,0.823,0.267,0.826,0.258
+466910,鞍部,10228,0.131,0.824,0.795,0.113,0.729,0.117,0.839,0.179,0.85,0.126
+466920,臺北,6756,0.142,0.766,0.718,0.191,0.635,0.283,0.785,0.49,0.765,0.295
