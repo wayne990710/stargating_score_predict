@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Week 12: our own night-time cloud tests from Himawari brightness temperature (BT), as the second professor advised
+"""Our own night-time cloud tests from Himawari brightness temperature (BT), as the second professor advised
 ("judge it from the brightness-temperature images yourself" rather than a ready-made cloud product, 2026-12-01).
 
 Input : cache %LOCALAPPDATA%/hehuan_cache/himawari_bt/ (scripts/fetch_himawari_bt.py; B13 10.4 um, B15 12.4 um,
@@ -14,7 +14,7 @@ sensitivity check, never used to pick the main one):
      than 1.5 K above its clear-sky reference = median of BT13 - BT15 over the same 31-day window, using only times
      when that pixel is within 2 K of its BT13 reference (warm, so most likely clear).
   Cloudy = test 1 or test 2. Station clear = cloudy share in the 5x5 window <= 0.2 (same window and cut as the
-  cloud product in week 11). thin5 = share of the 5x5 window flagged only by test 2 (cirrus the cold test misses).
+  cloud product in scripts/himawari_check.py). thin5 = share of the 5x5 window flagged only by test 2 (cirrus the cold test misses).
 Output: data/processed/himawari/ahi_bt_points.csv.gz (one row per time step, per-station window statistics),
         and the same for the sensitivity grid (cold 3/6/9 K x split 1.0/1.5/2.5 K).
 """

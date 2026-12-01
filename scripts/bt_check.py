@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Week 12: check our own brightness-temperature cloud tests (scripts/ahi_bt_cloud.py) the same way the cloud product
-was checked in week 11.
+"""Check our own brightness-temperature cloud tests (scripts/ahi_bt_cloud.py) the same way the cloud product
+was checked in scripts/himawari_check.py.
 
 A. Yushan 20/21 LST 2020-2021 against the manual cloud truth: BT tests (main, fixed beforehand), the sensitivity grid,
    next to the NOAA cloud product, the dew-point-depression rule and "rule and BT".
@@ -58,11 +58,11 @@ def part_a():
     a = pd.DataFrame(rows)
     a["auc"] = [H.auc(d.y, -d.cloudy5), H.auc(d.y, -d.cold5), H.auc(d.y, -d.prod_cloudy5),
                 H.auc(d.y, np.where(d.no_rain3, d.dpd, -99)), H.auc(d.y, -d.e_mh), np.nan]
-    a.round(3).to_csv(T / "week12_bt_yushan_truth.csv", index=False, encoding="utf-8-sig")
+    a.round(3).to_csv(T / "bt_cloud_yushan_truth.csv", index=False, encoding="utf-8-sig")
     print(a.round(3).to_string())
     sens = pd.DataFrame([dict(cold_K=float(c.split("_")[1][1:]), split_K=float(c.split("_")[2][1:]), **H.kblock(d, "y", c))
                          for c in d.columns if c.startswith("bt5_c")])
-    sens.round(3).to_csv(T / "week12_bt_yushan_sensitivity.csv", index=False, encoding="utf-8-sig")
+    sens.round(3).to_csv(T / "bt_cloud_yushan_sensitivity.csv", index=False, encoding="utf-8-sig")
     print(sens.round(3).to_string())
     by = []
     for s, g in d.groupby(H.season_of(d.month)):
@@ -71,7 +71,7 @@ def part_a():
         g2 = g[~g.y]
         by.append(dict(season=s, source="觀測不晴時只被分裂窗抓到的比例", n=len(g2),
                        truth_clear=float(((g2.thin5 > 0) & (g2.cold5 <= CUT) & ~g2.bt5).mean())))
-    b = pd.DataFrame(by); b.round(3).to_csv(T / "week12_bt_yushan_truth_by_season.csv", index=False, encoding="utf-8-sig")
+    b = pd.DataFrame(by); b.round(3).to_csv(T / "bt_cloud_yushan_truth_by_season.csv", index=False, encoding="utf-8-sig")
     print(b.round(3).to_string())
 
 
@@ -85,10 +85,10 @@ def part_b():
                          kappa_product_sensor=V.kappa(g.sensor, g.ahi5), kappa_bt_product=V.kappa(g.ahi5, g.b_bt5),
                          both_ground_clear_n=len(both), bt_clear_when_both=both.b_bt5.mean(),
                          thin_only_ge_half_when_both=((both.b_thin5 >= 0.5) & (both.b_cold5 <= CUT)).mean()))
-    b = pd.DataFrame(rows); b.round(3).to_csv(T / "week12_bt_lulin.csv", index=False, encoding="utf-8-sig")
+    b = pd.DataFrame(rows); b.round(3).to_csv(T / "bt_cloud_lulin.csv", index=False, encoding="utf-8-sig")
     print("\n=== B. Lulin 2020-2024: BT vs sensor, rule, cloud product"); print(b.round(3).to_string())
     m = L[L.month.isin([7, 8])].groupby("hour")[["sensor", "rule", "b_bt5", "ahi5", "era5"]].mean().reindex([20, 0, 4])
-    m.round(3).to_csv(T / "week12_bt_lulin_jul_aug.csv", encoding="utf-8-sig")
+    m.round(3).to_csv(T / "bt_cloud_lulin_jul_aug.csv", encoding="utf-8-sig")
     print(m.round(3).to_string())
 
 
@@ -107,7 +107,7 @@ def part_c():
     c2 = late.groupby("month").agg(n_hours=("rule", "size"), rule=("rule", "mean"), bt=("bt5", "mean"), rule_and_bt=("both", "mean"),
                                     thin_only_ge_half=("thin5", lambda x: (x >= 0.5).mean()))
     c = pd.concat({"傍晚 20、21 時都晴（每晚）": c1, "後半夜 00、04 時（每小時）": c2}, axis=1)
-    c.round(3).to_csv(T / "week12_bt_hehuan_monthly.csv", encoding="utf-8-sig")
+    c.round(3).to_csv(T / "bt_cloud_hehuan_monthly.csv", encoding="utf-8-sig")
     print(f"\n=== C. Hehuanshan BT 2020-2024 ({len(d)} hours), kappa rule vs BT {V.kappa(d.rule, d.bt5):.3f}")
     print(c.round(2).to_string())
 

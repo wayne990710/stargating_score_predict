@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Week 12: Himawari-8/9 at Hehuanshan itself (second professor's reply: surface T/RH can only tell low cloud or fog
+"""Himawari-8/9 cloud product at Hehuanshan itself (second professor's reply: surface T/RH can only tell low cloud or fog
 at the station, ERA5 is too coarse for a summit, use Himawari).
 
-Hehuanshan (C0H9C0) has no cloud observation. Himawari was checked against the Yushan manual truth in week 11
+Hehuanshan (C0H9C0) has no cloud observation. Himawari was checked against the Yushan manual truth in scripts/himawari_check.py
 (kappa 0.58, 2020-2021), so here it is the reference, not the truth.
 Input : data/processed/himawari/ahi_points_hehuan.csv.gz (scripts/fetch_himawari.py --site hehuan; LST 20, 21, 00, 04;
         2020-2024), data/processed/night_hours/C0H9C0_night_hours.csv.gz, data/processed/hourly/C0H9C0_hourly.csv.gz
@@ -12,9 +12,9 @@ B. Monthly clear share at Hehuanshan: rule, AHI, and "rule and AHI" (no low clou
    seen above it), for the evening (20 and 21 both clear, per night) and late night (00, 04 hours).
 C. Rule-clear hours at Hehuanshan: how often AHI sees cloud, and how often it is high cloud (top >= 7 km).
 D. Humid hours (RH >= 98 %, no rain): AHI clear share, and whether 3-h cooling separates AHI-clear from AHI-cloudy.
-E. Yushan-trained models (week 11) applied unchanged at Hehuanshan 20/21 LST: within-month AUC against AHI.
-AHI clear: cloudy share in the 5x5 window <= 0.2 (fixed in week 11). Rule: dpd >= 2.21 and no rain in 3 h.
-Outputs: results/tables/week12_hehuan_*.csv
+E. Yushan-trained models (scripts/ml_check.py) applied unchanged at Hehuanshan 20/21 LST: within-month AUC against AHI.
+AHI clear: cloudy share in the 5x5 window <= 0.2 (fixed in scripts/himawari_check.py). Rule: dpd >= 2.21 and no rain in 3 h.
+Outputs: results/tables/hehuan_ahi_*.csv
 """
 import sys
 import pathlib
@@ -77,7 +77,7 @@ def part_a(hh, ys):
             rows.append(dict(site=site, season=s, half=half, n=len(g), rule_clear=g.rule.mean(), ahi_clear=g.ahi5.mean(),
                              kappa_rule_ahi=V.kappa(g.rule, g.ahi5), auc_dpd_vs_ahi=auc(g.ahi5, np.where(g.no_rain3, g.dpd, -99)),
                              rh98_share=(g.rh >= 98).mean()))
-    a = pd.DataFrame(rows); a.round(3).to_csv(T / "week12_hehuan_rule_vs_ahi.csv", index=False, encoding="utf-8-sig")
+    a = pd.DataFrame(rows); a.round(3).to_csv(T / "hehuan_ahi_rule_vs_ahi.csv", index=False, encoding="utf-8-sig")
     print("=== A. rule vs AHI, Hehuanshan and Yushan 2020-2024"); print(a.round(3).to_string())
 
 
@@ -90,13 +90,13 @@ def part_b(d):
     late = d[d.hour.isin([0, 4])].assign(both=lambda x: x.rule & x.ahi5)
     b2 = late.groupby("month").agg(n_hours=("rule", "size"), rule=("rule", "mean"), ahi=("ahi5", "mean"), rule_and_ahi=("both", "mean"))
     b = pd.concat({"傍晚 20、21 時都晴（每晚）": b1, "後半夜 00、04 時（每小時）": b2}, axis=1)
-    b.round(3).to_csv(T / "week12_hehuan_monthly.csv", encoding="utf-8-sig")
+    b.round(3).to_csv(T / "hehuan_ahi_monthly.csv", encoding="utf-8-sig")
     print("\n=== B. Hehuanshan monthly clear share 2020-2024"); print(b.round(2).to_string())
     # season x hour
     s = d.groupby(["season", "hour"]).apply(lambda g: pd.Series({"n": len(g), "rule": g.rule.mean(), "ahi": g.ahi5.mean(),
                                                                  "rule_and_ahi": (g.rule & g.ahi5).mean(), "ahi_high_frac": g.frac_high5.mean()}))
     s = s.reindex([20, 21, 0, 4], level="hour")
-    s.round(3).to_csv(T / "week12_hehuan_season_hour.csv", encoding="utf-8-sig")
+    s.round(3).to_csv(T / "hehuan_ahi_season_hour.csv", encoding="utf-8-sig")
     print(s.round(3).to_string())
 
 
@@ -106,7 +106,7 @@ def part_c(d):
         g = g0[g0.rule]
         rows.append(dict(season=s, rule_clear_hours=len(g), ahi_clear=g.ahi5.mean(), ahi_high_ge_half=(g.frac_high5 >= 0.5).mean(),
                          ahi_low_mid_ge_half=((g.frac_low5 + g.frac_mid5) >= 0.5).mean(), cth_median_when_cloudy=g.cth_med5.median()))
-    c = pd.DataFrame(rows); c.round(3).to_csv(T / "week12_hehuan_rule_clear_what_ahi_sees.csv", index=False, encoding="utf-8-sig")
+    c = pd.DataFrame(rows); c.round(3).to_csv(T / "hehuan_ahi_rule_clear_what_ahi_sees.csv", index=False, encoding="utf-8-sig")
     print("\n=== C. Hehuanshan rule-clear hours: what AHI sees"); print(c.round(3).to_string())
 
 
@@ -124,7 +124,7 @@ def part_d(d):
     k = pd.DataFrame(rows)
     k["kappa_rule_ahi_all_hours"] = V.kappa(d.rule, d.ahi5)
     k["kappa_rule_cool_ahi_all_hours"] = V.kappa(d.rule_cool, d.ahi5)
-    k.round(3).to_csv(T / "week12_hehuan_humid_cooling.csv", index=False, encoding="utf-8-sig")
+    k.round(3).to_csv(T / "hehuan_ahi_humid_cooling.csv", index=False, encoding="utf-8-sig")
     print(f"\n=== D. Hehuanshan humid hours (RH >= 98 %, no rain): {len(hum)} of {len(d)} hours"); print(k.round(3).to_string())
 
 
@@ -164,7 +164,7 @@ def part_e(d):
         p = model.predict_proba(x[cols])[:, 1]
         rows.append(dict(model=name, auc_within_month=M.within_month_auc(ev.ahi5, p, ev.month), auc=auc(ev.ahi5, p),
                          mean_prob=float(np.mean(p)), ahi_clear=ev.ahi5.mean()))
-    e = pd.DataFrame(rows); e.round(3).to_csv(T / "week12_hehuan_models_vs_ahi.csv", index=False, encoding="utf-8-sig")
+    e = pd.DataFrame(rows); e.round(3).to_csv(T / "hehuan_ahi_models_vs_ahi.csv", index=False, encoding="utf-8-sig")
     print(f"\n=== E. Yushan-trained models at Hehuanshan 20/21 LST vs AHI ({len(ev)} hours)"); print(e.round(3).to_string())
 
 
