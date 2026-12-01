@@ -13,7 +13,9 @@ Output  : cache  %LOCALAPPDATA%/hehuan_cache/himawari/points.jsonl   (one line p
           table  data/processed/himawari/ahi_points.csv.gz
 This is open data on AWS, not CODiS, so requests run in parallel (16 processes; h5py holds a global lock, so threads do not help).
 
-usage: python scripts/fetch_himawari.py [start_date end_date]   (dates YYYY-MM-DD, end inclusive)
+usage: python scripts/fetch_himawari.py [start_date end_date] [--site hehuan]   (dates YYYY-MM-DD, end inclusive)
+        --site yushan (default): Yushan and Lulin.  --site hehuan: Hehuanshan (C0H9C0) and Kunyang (C0H990),
+        own cache points_hehuan.jsonl and table ahi_points_hehuan.csv.gz.
 """
 import os
 import sys
@@ -33,12 +35,16 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CACHE = pathlib.Path(os.environ.get("LOCALAPPDATA", ".")) / "hehuan_cache" / "himawari"
 CACHE.mkdir(parents=True, exist_ok=True)
-JSONL = CACHE / "points.jsonl"
 OUT = ROOT / "data" / "processed" / "himawari"
 OUT.mkdir(parents=True, exist_ok=True)
 
-STATIONS = {"467550": (1520, 1785), "lulin": (1521, 1781)}   # Yushan, Lulin (row, col), 0-based
-R0, R1, C0, C1 = 1516, 1525, 1777, 1790                      # one read covering both 7x7 windows
+SITE = sys.argv[sys.argv.index("--site") + 1] if "--site" in sys.argv else "yushan"
+SITES = {   # (row, col) 0-based on the 2 km full disk, and one read window covering every 7x7 window
+    "yushan": ({"467550": (1520, 1785), "lulin": (1521, 1781)}, (1516, 1525, 1777, 1790), ""),
+    "hehuan": ({"C0H9C0": (1488, 1805), "C0H990": (1489, 1805)}, (1484, 1493, 1801, 1809), "_hehuan"),
+}
+STATIONS, (R0, R1, C0, C1), TAG = SITES[SITE]
+JSONL = CACHE / f"points{TAG}.jsonl"
 UTC_HOURS = (12, 13, 16, 20)
 FS = fsspec.filesystem("https")
 
@@ -135,9 +141,10 @@ def main(start="2020-01-01", end="2024-12-31"):
     df = pd.DataFrame([r for r in rows if "error" not in r]).drop_duplicates("time_utc", keep="last")
     df["time_utc"] = pd.to_datetime(df["time_utc"])
     df["time_lst"] = df["time_utc"] + pd.Timedelta(hours=8)
-    df.sort_values("time_utc").to_csv(OUT / "ahi_points.csv.gz", index=False)
+    df.sort_values("time_utc").to_csv(OUT / f"ahi_points{TAG}.csv.gz", index=False)
     print("errors:", sum("error" in r for r in rows), "| rows:", len(df), "| missing mask:", int(df.get("missing", pd.Series()).notna().sum()))
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3]) if len(sys.argv) > 2 else main()
+    args = [a for i, a in enumerate(sys.argv[1:], 1) if a != "--site" and sys.argv[i - 1] != "--site"]
+    main(*args[:2]) if len(args) >= 2 else main()

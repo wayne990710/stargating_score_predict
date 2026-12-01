@@ -1,0 +1,4 @@
+﻿group,n,ahi_clear,auc_cooling,dt3_median_ahi_clear,dt3_median_ahi_cloudy,cool_rule_flagged,precision_vs_ahi,recall_vs_ahi,kappa_rule_ahi_all_hours,kappa_rule_cool_ahi_all_hours
+全部潮濕小時,1865,0.263,0.594,-0.7,-0.4,0.012,0.565,0.026,0.45,0.453
+前半夜 20、21 時,984,0.253,0.629,-1.1,-0.6,0.018,0.556,0.04,0.45,0.453
+後半夜 00、04 時,881,0.275,0.583,-0.3,-0.1,0.006,0.6,0.012,0.45,0.453
