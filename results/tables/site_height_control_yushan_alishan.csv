@@ -1,0 +1,5 @@
+﻿season,n,manual_high,manual_low,low_clear_when_high_clear_manual,low_fog_when_high_clear_manual,rule_high,rule221_low,rule114_low,rule221_low_when_high,rule114_low_when_high,wet_low_when_high,fog_low_when_wet,clear_low_when_rule114
+全年,10181,0.421,0.313,0.559,0.06,0.479,0.277,0.454,0.412,0.632,0.203,0.368,0.518
+4–5 月,1703,0.315,0.26,0.524,0.065,0.356,0.263,0.422,0.492,0.673,0.18,0.478,0.439
+冬半年 10–3 月,5094,0.539,0.407,0.61,0.051,0.566,0.394,0.585,0.508,0.711,0.162,0.365,0.587
+夏半年 6–9 月,3384,0.296,0.197,0.437,0.084,0.41,0.109,0.274,0.178,0.45,0.3,0.326,0.359
