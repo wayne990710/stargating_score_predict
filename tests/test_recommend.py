@@ -21,7 +21,7 @@ def row(df, date):
     return df[df["日期"] == date].iloc[0]
 
 
-@pytest.mark.parametrize("site", ["hehuan", "taipei"])
+@pytest.mark.parametrize("site", ["hehuan", "summit", "taipei"])
 def test_both_sites_rank_every_night(site):
     df, meta = R.recommend("2027-01-01", "2027-01-31", site)
     assert len(df) == 31
@@ -88,7 +88,7 @@ def test_score_is_probability_times_dark_fraction_and_sorted():
 
 def test_half_month_boundary_and_leap_day():
     df, _ = R.recommend("2028-02-14", "2028-02-29", "hehuan")
-    prob = pd.read_csv(ROOT / "results" / "tables" / "c0h9c0_halfmonth_prob_evening_clear.csv", index_col=0)
+    prob = pd.read_csv(ROOT / "results" / "tables" / "c0i480_halfmonth_prob_evening_clear.csv", index_col=0)
     assert row(df, "2028-02-15")["晴天機率"] == round(prob.loc["02a", "p"], 3)
     assert row(df, "2028-02-16")["晴天機率"] == round(prob.loc["02b", "p"], 3)
     assert "2028-02-29" in set(df["日期"])
@@ -128,8 +128,8 @@ def _brute_any(stn, month, first_half, n):
 
 
 @pytest.mark.parametrize("site,stn,start,month,first_half,n", [
-    ("hehuan", "C0H9C0", "2027-04-02", 4, True, 2),
-    ("hehuan", "C0H9C0", "2027-01-20", 1, False, 3),
+    ("hehuan", "C0I480", "2027-04-02", 4, True, 2),
+    ("summit", "C0H9C0", "2027-01-20", 1, False, 3),
     ("taipei", "466920", "2027-04-29", 4, False, 2),
 ])
 def test_any_clear_of_n_nights_matches_brute_force_count(site, stn, start, month, first_half, n):
@@ -166,3 +166,41 @@ def test_single_night_output_unchanged_by_nights_option():
 def test_nights_out_of_range_is_an_error():
     with pytest.raises(ValueError):
         R.recommend("2027-04-01", "2027-04-10", "hehuan", nights=0)
+
+
+def _meifeng_raw():
+    h = pd.read_csv(ROOT / "data" / "processed" / "hourly" / "C0I480_hourly.csv.gz", index_col="time", parse_dates=["time"], low_memory=False)
+    return h[~h.index.duplicated()]
+
+
+@pytest.mark.parametrize("col,thr", [("evening_clear", 2.21), ("evening_clear_alt", 1.14)])
+def test_site_labels_recomputed_from_hourly_temperature_and_humidity(col, thr):
+    """January evenings: dew-point depression from t and RH (Magnus) and rain over three hours, by plain loops."""
+    import math
+    h = _meifeng_raw()
+    lab = pd.read_csv(ROOT / "data" / "processed" / "labels" / "C0I480_night_labels.csv", index_col="night", parse_dates=["night"])
+    assert lab.index.max() < pd.Timestamp("2026-01-01")
+    n = 0
+    for night, v in lab[col].dropna().items():
+        if night.month != 1 or night.year != 2020:
+            continue
+        ok = True
+        for hour in (20, 21):
+            t = night + pd.Timedelta(hours=hour); x = h.loc[t]
+            g = math.log(x.rh / 100) + 17.62 * x.t_air / (243.12 + x.t_air)
+            dpd = x.t_air - 243.12 * g / (17.62 - g)
+            rain = sum(h.loc[t - pd.Timedelta(hours=k), "precip"] for k in range(3))
+            ok &= dpd >= thr and rain == 0
+        assert ok == (str(v) == "True" or v == 1), night
+        n += 1
+    assert n > 20
+
+
+def test_site_is_the_2100_m_one_and_shows_both_thresholds():
+    df, meta = R.recommend("2027-07-01", "2027-07-31", "hehuan")
+    top, _ = R.recommend("2027-07-01", "2027-07-31", "summit")
+    assert meta["stn"] == "C0I480" and 2000 < meta["loc"][2] < 2200
+    assert (df["寬鬆門檻機率"] >= df["晴天機率"]).all()          # looser threshold can only add clear evenings
+    assert sorted(df["寬鬆排名"]) == list(range(1, 32))
+    assert df["晴天機率"].max() < top["晴天機率"].min()          # July is worse at the lower site
+    assert "寬鬆排名" not in top.columns
