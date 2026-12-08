@@ -7,6 +7,8 @@ B. Can dew-point depression tell whether the station is inside cloud? Manual vis
 C. "Above the cloud belt" (>= 2500 m): fixed Yushan rule at Lulin, Kunyang, Hehuanshan against Himawari 2020-2022,
    and at Alishan, Anbu, Taipei against manual cloud.
 D. Yushan humidity record: RH while it rains, by period and station; rule skill without the low-reading years.
+E. Cloud below the station does not matter for stargazing: Yushan 2020-2021 with cloud tops < 4 km ignored, ERA5 low / total /
+   mid+high cloud one at a time, and the humid-hour numbers of Hehuanshan next to Yushan for 2020-2022.
 Outputs: results/tables/scope_*.csv (aggregated statistics only)
 """
 import sys
@@ -65,7 +67,7 @@ def evening(d, cols):
 
 
 def part_a():
-    h = hourly("C0H9C0"); h = h[h.index < "2026"]
+    h = hourly("C0H9C0"); h = h[(h.index >= "2011-11") & (h.index < "2026")]   # no humidity before 2011-11
     defs = {"主要：≤ 2°C、零風 ≥ 3 小時": dict(), "≤ 0°C": dict(t_max=0.0), "零風 ≥ 1 小時": dict(min_run=1),
             "零風 ≥ 6 小時": dict(min_run=6), "加上相對濕度 ≥ 95%": dict(rh_min=95)}
     d = nights("C0H9C0")
@@ -93,7 +95,7 @@ def part_a():
     s = pd.DataFrame(rows).set_index("version").T
     save(s, "icing_hehuan_summary", index=True)
     ice = clean.icing_mask(h)
-    print("icing hours", int(ice.sum()), "of", int(h.rh.notna().sum()), "; night hours", int(ice.reindex(d.index).sum()),
+    print("icing hours", int((ice.reindex(h.index).fillna(False).astype(bool) & h.rh.notna()).sum()), "of", int(h.rh.notna().sum()), "; night hours", int(ice.reindex(d.index).sum()),
           "; by month", ice.groupby(ice.index.month).mean().round(3).to_dict())
     iced = a[ice.reindex(a.index).fillna(False).astype(bool)]
     print(f"iced hours with AHI: {len(iced)}, rule clear {iced.rule.mean():.3f}, AHI clear {iced.ahi5.mean():.3f}, RH>=95 {(iced.rh >= 95).mean():.3f}")
@@ -227,6 +229,28 @@ def part_d():
     print("corr kappa vs raining RH median", z.kappa.corr(z.rh_median_raining))
 
 
+# ---------------------------------------------------------------------------------------------------------------- E
+def part_e():
+    d = V.prepare(nights("467550"), (20, 21)); y = d[d.year <= 2021]
+    d = d[d.year.between(2020, 2021)].join(HH.load_ahi("ahi_points.csv.gz", "467550"), how="inner")
+    d["mh"] = (d.frac_mid5 + d.frac_high5) <= 0.2
+    rows = [dict(source=n, n=len(d), **{k: V.metrics(d.y, p)[k] for k in ("pred_rate", "precision", "recall", "kappa")})
+            for n, p in (("衛星 全部的雲", d.ahi5), ("衛星 忽略雲頂低於 4 km", d.mh), ("規則且衛星 全部的雲", d.rule & d.ahi5), ("規則且衛星 忽略雲頂低於 4 km", d.rule & d.mh))]
+    x = d[~d.ahi5 & d.mh]; rows.append(dict(source="只有低雲的小時", n=len(x), pred_rate=x.rule.mean(), precision=x.y[x.rule].mean()))
+    rows += [dict(source=f"ERA5 {c} 單獨的 AUC", n=len(y), auc=H.auc(y.y, -y[c])) for c in ("e_lcc", "e_tcc", "e_mh")]
+    save(pd.DataFrame(rows), "ignore_low_cloud")
+    rows = []
+    for stn, f in (("C0H9C0", "ahi_points_hehuan.csv.gz"), ("467550", "ahi_points.csv.gz")):
+        a = HH.frame(stn, f)
+        if stn == "C0H9C0":
+            a = a[~clean.icing_mask(hourly(stn)).reindex(a.index).fillna(False).astype(bool)]
+        for per, g in (("2020-2022", a[a.index.year <= 2022]), ("2020-2024", a)):
+            h = g[(g.rh >= 98) & g.no_rain3]
+            rows.append(dict(stn=stn, period=per, n=len(g), rh98=(g.rh >= 98).mean(), n_humid=len(h), auc_cooling=H.auc(h.ahi5, -h.dt3),
+                             rule=g.rule.mean(), ahi=g.ahi5.mean(), rule_and_ahi=(g.rule & g.ahi5).mean()))
+    save(pd.DataFrame(rows), "humid_hours")
+
+
 if __name__ == "__main__":
-    for p in (sys.argv[1:] or list("ABCD")):
-        {"A": part_a, "B": part_b, "C": part_c, "D": part_d}[p]()
+    for p in (sys.argv[1:] or list("ABCDE")):
+        {"A": part_a, "B": part_b, "C": part_c, "D": part_d, "E": part_e}[p]()
