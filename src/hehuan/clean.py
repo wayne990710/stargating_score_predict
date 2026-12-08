@@ -219,3 +219,14 @@ def timestamp_check(df: pd.DataFrame, stn: pd.Series) -> pd.DataFrame:
     out.insert(0, "stn_id", stn.stn_id)
     out.index.name = "month"
     return out.reset_index()
+
+
+def icing_mask(h: pd.DataFrame, t_max=2.0, min_run=3, rh_min=None) -> pd.Series:
+    """True for hours with a frozen anemometer: t_air <= t_max and wind == 0.0 for >= min_run consecutive hours (D18).
+    h: hourly table indexed by time. rh_min adds a humidity condition (sensitivity only)."""
+    h = h[~h.index.duplicated()].sort_index().asfreq("h")
+    z = (h["wind"] == 0) & (h["t_air"] <= t_max)
+    if rh_min is not None:
+        z &= h["rh"] >= rh_min
+    run = z.groupby((z != z.shift()).cumsum()).transform("size")
+    return z & (run >= min_run)
