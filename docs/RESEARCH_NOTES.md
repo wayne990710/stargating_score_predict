@@ -394,3 +394,4 @@ pytest -q
 - 12-11 更晚：使用者提供 van Kooten 與 Izett (2022) 的期刊版（PASP 134, 095001，CC BY 3.0），門檻句與「沒有納入雲量」和預印本一致，說明書、Proposal 與 Obsidian 都改引期刊版，藍色筆記直接節錄原文（藍色骨架剩 11 則）。預印本 PDF 檔名加了「arXiv 預印本」。Zhang 等 (2026) 仍引 arXiv。
 - 期中 Proposal 依使用者要求同步：把同一組修改套到 Proposal 的 docx（封面不動），含封面 31 頁，PDF 已覆蓋。
 - 坑：使用者在 Word 開著說明書時，python-docx 讀檔會報 PackageNotFoundError（其實是權限被鎖），請使用者關 Word 再改。
+- 12-11 更晚：使用者補上 Grimbacher 與 Schmid (2005)（Atmos. Res. 77, 378-387，doi:10.1016/j.atmosres.2004.10.010），已讀到結論前。方法和 2006 那篇相同，多了風速分級表：Payerne 0 到 5°C 時相關係數從 0.90（0 到 1 m/s）降到 0.52（4 到 10 m/s）。沒有寫進說明書（正文已 30 頁），Obsidian 有紅色、藍色骨架各一則，黃色筆記補一點。
