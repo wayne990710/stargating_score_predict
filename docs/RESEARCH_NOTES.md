@@ -337,3 +337,4 @@ pytest -q
 - 12-10 說明書參考文獻：左右對齊時長網址推到下一行，上一行被拉開。改成網址 `https://` 之後每個字元之間放零寬空格（暫存區 w/fixrefs.py，跑完 apply.py 之後要再跑它），並把 Durre、Hogan、Scholl 的期刊名與卷號改斜體。仍是 29 頁。
 - 12-10 專題研究課的期中 proposal：老師（林伯鴻）同意直接交完整報告。複製說明書 docx，內容不動，只改封面（拿掉科別、組別、編號，加作者與指導老師），存在「文件」的「許博渭_專題研究_期中 Proposal_（題目）.docx」與同名 pdf，29 頁。它是 12-10 版說明書的快照，說明書之後改了不會跟著變。
 - 12-10 參考文獻：中文期刊名與卷號改粗體（中文 APA，規範優先於「不用粗體」），Lin & Wang 的 [Data set] 前補空格。暫存區 w/fixrefs2.py，重產說明書後接在 fixrefs.py 之後跑。
+- 12-11 題目改定。中文：「人工觀測停止之後：地面濕度對高山夜間晴空的判斷能力與極限」。英文：After the Observers Left: What Surface Humidity Can and Cannot Reveal About Nighttime Clear Skies on a High Mountain。說明書、期中 Proposal、報名表已換，「文件」裡的檔名也跟著改。摘要開頭改成先講缺口（仍 300 字），研究動機（三）加上「能判斷到哪裡，又有哪些判斷不出來」。研究目的、研究問題、結論沒有動。暫存區 w/fixtitle.py，重產說明書後接在 fixrefs2.py 之後跑。舊題目與換掉的原因在 docs/題目備案.md。
