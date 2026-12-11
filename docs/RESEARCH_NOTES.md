@@ -339,3 +339,4 @@ pytest -q
 - 12-10 參考文獻：中文期刊名與卷號改粗體（中文 APA，規範優先於「不用粗體」），Lin & Wang 的 [Data set] 前補空格。暫存區 w/fixrefs2.py，重產說明書後接在 fixrefs.py 之後跑。
 - 12-11 題目改定。中文：「人工觀測停止之後：地面濕度對高山夜間晴空的判斷能力與極限」。英文：After the Observers Left: What Surface Humidity Can and Cannot Reveal About Nighttime Clear Skies on a High Mountain。說明書、期中 Proposal、報名表已換，「文件」裡的檔名也跟著改。摘要開頭改成先講缺口（仍 300 字），研究動機（三）加上「能判斷到哪裡，又有哪些判斷不出來」。研究目的、研究問題、結論沒有動。暫存區 w/fixtitle.py，重產說明書後接在 fixrefs2.py 之後跑。舊題目與換掉的原因在 docs/題目備案.md。
 - 12-11 研究目的、研究問題、結論跟著新題目改講法（能判斷什麼、兩個極限、極限之內的應用），四點的順序與內容沒有變，研究結果的分節不用動。暫存區 w/fixframe.py，重產說明書後接在 fixtitle.py 之後跑。期中 Proposal 與 Obsidian 橘色筆記已同步。
+- 12-11 關鍵詞改成「露點差、夜間雲量、自動氣象站」（原本第三個是高山測站，和題目的「高山」重複）。說明書與期中 Proposal 已改，寫在暫存區 w/fixtitle.py。
