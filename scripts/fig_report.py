@@ -19,8 +19,8 @@ def cloud(ax, x, y, w, c, a=1.0):
 
 def scheme():
     fig, axs = plt.subplots(1, 3, figsize=(10, 3.7), dpi=220)
-    cases = [("測站在雲霧裡", "第一步：露點差小\n看不到星星", "#b3261e"), ("測站上方有雲", "第一步：露點差大\n第二步：衛星看到上方有雲\n看不到星星", "#b3261e"),
-             ("雲海在測站下方", "第一步：露點差大\n第二步：衛星看到上方沒有雲\n可以觀星", "#1b6e3c")]
+    cases = [("測站在雲霧裡", "第一步：露點差小\n判為不晴", "#b3261e"), ("測站上方有雲", "第一步：露點差大\n第二步：衛星看到上方有雲\n判為不晴", "#b3261e"),
+             ("雲海在測站下方", "第一步：露點差大\n第二步：衛星看到上方沒有雲\n判為晴空", "#1b6e3c")]
     for i, (ax, (t, s, col)) in enumerate(zip(axs, cases)):
         ax.set_xlim(0, 10); ax.set_ylim(0, 10); ax.axis("off"); ax.add_patch(plt.Rectangle((0, 0), 10, 10, fc="#16233f", zorder=0))
         rng = np.random.default_rng(3); n = (30, 18, 60)[i]; lo = (7.9, 9.1, 5.9)[i]   # stars only above the cloud layer
@@ -48,4 +48,8 @@ def index():
     fig.tight_layout(); fig.savefig(F / "fig_clear_sky_index_calibration.png"); plt.close(fig)
 
 
-scheme(); index()
+if __name__ == "__main__":
+    import sys
+    scheme()
+    if "--scheme" not in sys.argv:
+        index()

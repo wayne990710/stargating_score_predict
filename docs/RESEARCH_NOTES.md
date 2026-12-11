@@ -366,3 +366,8 @@ pytest -q
   - 自相關檢查：所有信賴區間都是區塊重抽（himawari_check.day_block_ci 以日、bsrn_check.block_ci 以夜、in_cloud_prob.blocks 與 sonde_check 以年、climatology.year_block_bootstrap 以年），沒有把相鄰小時當成獨立樣本。以日為區塊的幾個沒有涵蓋跨日的天氣持續性，以年為區塊的有。
   - 共線性檢查：在雲霧裡的機率模型乙四個變數（dpd、sat6、wet3、wind）的 VIF，玉山 1.0 到 1.4、阿里山 1.1 到 1.4、鞍部 1.1 到 1.9，相關係數絕對值最大 0.62（鞍部 sat6 與 wet3）。沒有問題。
   - 題目：判斷不用再改。教授的建議是研究動機要講重要性，題目前半已經是知識缺口。
+- 12-11 稍晚：
+  - D25 夜間霧試做完成，**依事先標準沒有通過**，細節在 DECISIONS。資料在 %LOCALAPPDATA%\hehuan_cache\himawari_fog（B07、B13，2020 到 2021 年 20、21 時，1,458 個時次，約 12 分鐘抓完）。fog_btd_check.py 跑一次約 3 分鐘。
+  - Kim et al. (2019) 使用者已提供 PDF（文獻 PDF/），已讀。Obsidian 有紅色筆記與三則藍色樣板（原文待使用者貼）。
+  - 說明書「研究資料」補了三處取得管道：氣象署資料取自 CODiS（參考文獻新增「中央氣象署（無日期）」），Open-Meteo 引 Zippenfenig (2023)（官方 licence 頁的建議引用），鹿林寫「取自鹿林天文臺網站公開的紀錄檔」（依 week09 的紀錄）。鹿林的使用許可狀態沒有新紀錄。
+  - 圖七改成講夜間晴空：圖下文字改「判為不晴、判為晴空」，圖說改「判斷夜間晴空的兩個步驟」，方法第一段兩句跟著改。scripts/fig_report.py 加了 --scheme 只重畫圖七。暫存區 w/fixsrc.py 接在 fixmotiv2.py 之後跑（含換圖，靠舊圖的位元組大小 127407 找到圖檔，重產時要注意）。
