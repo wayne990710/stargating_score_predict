@@ -10,7 +10,7 @@
 - CODiS 是非官方 API：一站一曆月一請求、間隔 ≥1.2 秒、不平行、不排程每天跑。
 - 原始 JSON 快取在 %LOCALAPPDATA%\hehuan_cache（OneDrive 之外），repo 只放 CSV。
 - 計畫書 PDF 含使用者姓名，已 gitignore，不要加進 repo。
-- 使用者傳來的教授回信與訪談紀錄（PDF、錄音、逐字稿），原始檔一律存到 repo 根目錄的「教授回覆與訪談/」（已 gitignore，含姓名，不進 repo），檔名用「日期 教授 內容」，並更新裡面的索引.md。
+- 使用者傳來的教授回信、訪談紀錄與其他單位（例如氣象署）的往來信件（PDF、錄音、逐字稿），原始檔一律存到 repo 根目錄的「往來信件與訪談/」（已 gitignore，含姓名，不進 repo），檔名用「日期 對象 內容」，並更新裡面的索引.md。
 - 2026 年資料不用於門檻選擇與氣候統計（留作活動對照）。
 - 圖要中文字型：plt.rcParams["font.family"] = ["Microsoft JhengHei", "DejaVu Sans"]。
 - 重跑順序：build_hourly → build_nights → validate_proxy 467550 → apply_hehuan → transfer_check → sensitivity_and_backtest。
