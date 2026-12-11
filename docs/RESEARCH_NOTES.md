@@ -395,3 +395,8 @@ pytest -q
 - 期中 Proposal 依使用者要求同步：把同一組修改套到 Proposal 的 docx（封面不動），含封面 31 頁，PDF 已覆蓋。
 - 坑：使用者在 Word 開著說明書時，python-docx 讀檔會報 PackageNotFoundError（其實是權限被鎖），請使用者關 Word 再改。
 - 12-11 更晚：使用者補上 Grimbacher 與 Schmid (2005)（Atmos. Res. 77, 378-387，doi:10.1016/j.atmosres.2004.10.010），已讀到結論前。方法和 2006 那篇相同，多了風速分級表：Payerne 0 到 5°C 時相關係數從 0.90（0 到 1 m/s）降到 0.52（4 到 10 m/s）。沒有寫進說明書（正文已 30 頁），Obsidian 有紅色、藍色骨架各一則，黃色筆記補一點。
+- 12-11 預審報告（使用者貼來，三項重大意見與八項具體建議）的處理：
+  - 標準與結果在 DECISIONS D26。程式 scripts/prereview_checks.py（A 到 E）。
+  - 說明書第一批已改（暫存區 w/fixreview1.py，接在 fixstar.py 之後跑）：文獻回顧（一）3、4、5 合併成一段，原圖五（Lai 2012，Taylor & Francis）與圖六（Ou-Yang 2012，Elsevier）因為不是 CC BY 而移除，後面的圖遞補成圖五到圖七。方法補了 0°C 以下的檢驗、信賴區間的重抽單位、雲產品的演算法來源（檔名 CLOUD_MASK_EN、Source ASSISTT_SAPF，引 Heidinger & Straka 2020）、0.74°C 的來源。結果補了鹿林差值區間、月光下的衛星 kappa、合用沒有增益、合歡山月份的不確定性與年份代表性。結論一、三、四改寫。參考文獻新增 Heidinger & Straka (2020)、Lehner et al. (2009)、Schulz et al. (2014)。含封面 28 頁。
+  - 還沒做：(1) 衛星延長到 2015 年 7 月。2019 年 12 月以前 AWS 上每個波段是單一全圓盤檔（S0101，24 MB，多段 bz2 串接），scripts/fetch_himawari_bt_early.py 用 HTTP range 只抓前 6.2 MB 串流解壓。受 CPU 限制，一分鐘約 12 個時次，傍晚兩個時次（3,290 個）約要 4.5 小時。後半夜（--late）還沒抓。抓完要重跑 ahi_bt_cloud.py，再跑 prereview_checks.py A B，然後在肆、三（二）加一張規則、衛星、合用的比較表（後面的表要遞補編號）。(2) 結果開頭的一覽表（頁數夠才加）。(3) Obsidian 橘色筆記同步這一批修改。
+  - 沒有採用的建議：ENSO 的說法（NOAA 頁面讀不到，改用全期間規則比較來回答代表性）。Lehner (2009) 的頁碼 138–152 取自預審報告，出版社頁面只確認到起始頁。
