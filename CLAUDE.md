@@ -11,6 +11,7 @@
 - 原始 JSON 快取在 %LOCALAPPDATA%\hehuan_cache（OneDrive 之外），repo 只放 CSV。
 - 計畫書 PDF 含使用者姓名，已 gitignore，不要加進 repo。
 - 使用者傳來的教授回信、訪談紀錄與其他單位（例如氣象署）的往來信件（PDF、錄音、逐字稿），原始檔一律存到 repo 根目錄的「往來信件與訪談/」（已 gitignore，含姓名，不進 repo），檔名用「日期 對象 內容」，並更新裡面的索引.md。
+- 阿里山茶園的縮時影像與氣象站資料（教授提供）只能自己保留，給其他人前要先問過教授。原始資料放 repo 之外，不 commit、不上傳到其他服務，repo 只寫彙整統計。
 - 2026 年資料不用於門檻選擇與氣候統計（留作活動對照）。
 - 圖要中文字型：plt.rcParams["font.family"] = ["Microsoft JhengHei", "DejaVu Sans"]。
 - 重跑順序：build_hourly → build_nights → validate_proxy 467550 → apply_hehuan → transfer_check → sensitivity_and_backtest。
