@@ -79,6 +79,8 @@ def part_a():
 def hehuan():
     nh = pd.read_csv(C.PROCESSED / "night_hours" / "C0H9C0_night_hours.csv.gz", index_col="time", parse_dates=["time"], low_memory=False)
     d = nh[nh.index < "2026"].copy()
+    # D18: drop hours flagged as anemometer icing (added 2026-12-15; the first run of parts A2 and B had left them in)
+    d = d[~S.clean.icing_mask(S.hourly("C0H9C0")).reindex(d.index).fillna(False).astype(bool)]
     d["no_rain3"] = d["rain_3h_known"].astype(bool) & (d["rain_3h"] == 0)
     d = d[d.dpd.notna() & d.rain_3h_known.astype(bool)]
     d["rule"] = (d["dpd"] >= DPD_T) & d["no_rain3"]
