@@ -46,7 +46,7 @@ def main():
     fig, ax = plt.subplots(figsize=(6.6, 3.5), dpi=220)
     for (s, g), col, m in zip(r.groupby("season", sort=False), ("#d1671b", "#0b63a5"), "os"):
         x = range(len(g)); ax.plot(x, 100 * g.share, marker=m, ms=4.5, c=col, label=s); ax.fill_between(x, 100 * g.ci_lo, 100 * g.ci_hi, color=col, alpha=.15, lw=0)
-    ax.set_xticks(range(len(HOURS))); ax.set_xticklabels([f"{i:02d}" for i in HOURS]); ax.set(ylim=(0, 100), xlabel="時", ylabel="接近飽和的比例（%）")
+    ax.set_xticks(range(len(HOURS))); ax.set_xticklabels([f"{i:02d}" for i in HOURS]); ax.set(ylim=(0, 100), xlabel="時刻（時）", ylabel="接近飽和的比例（%）")
     ax.grid(alpha=.25); ax.legend(frameon=False, loc="upper left", fontsize=9); fig.tight_layout(); fig.savefig(C.RESULTS / "figures" / "fig_meifeng_diurnal.png"); plt.close(fig)
 
 

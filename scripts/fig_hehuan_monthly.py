@@ -16,7 +16,7 @@ for per, lab, c, ls, mk in (("2015-07 到 2024", "2015 年 7 月到 2024 年", "
     g = d[d.period == per].sort_values("month")
     ax.fill_between(g.month, g.both_lo, g.both_hi, color=c, alpha=.13, linewidth=0)
     ax.plot(g.month, g.both, color=c, ls=ls, marker=mk, ms=4, lw=1.5, label=lab)
-ax.set_xticks(range(1, 13)); ax.set_xticklabels([f"{m} 月" for m in range(1, 13)]); ax.set_ylabel("都判晴的夜晚比例"); ax.set_ylim(0, .6); ax.set_xlim(.7, 12.3)
+ax.set_xticks(range(1, 13)); ax.set_xticklabels([f"{m} 月" for m in range(1, 13)]); ax.set_ylabel("地面與衛星都判晴的比例", fontsize=9); ax.set_ylim(0, .6); ax.set_xlim(.7, 12.3)
 ax.grid(axis="y", color="#dddddd", lw=.6); ax.set_axisbelow(True)
 ax.spines[["top", "right"]].set_visible(False); ax.legend(frameon=False, fontsize=8, loc="upper center", ncol=2)
 fig.tight_layout(); fig.savefig(ROOT / "results" / "figures" / "fig_hehuan_both_clear_monthly.png"); plt.close(fig)
