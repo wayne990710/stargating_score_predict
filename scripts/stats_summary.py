@@ -132,7 +132,7 @@ def regression():
         ax.plot(xx, lr.intercept + lr.slope * xx, color="#c0392b", lw=1.2, label="迴歸線")
         ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.set_aspect("equal"); ax.set_xlabel(f"{short[m]}判晴的比例")
         ax.set_title(f"{short[m]}（$R^2$ = {lr.rvalue ** 2:.2f}，NSE = {nse(a, b):.2f}）", fontsize=9)
-        ax.spines[["top", "right"]].set_visible(False)
+        ax.grid(alpha=.25)
     axs[0].set_ylabel("人工觀測晴的比例"); axs[0].legend(frameon=False, fontsize=8, loc="upper left")
     fig.tight_layout(); fig.savefig(FIG / "fig_stats_monthly_share.png"); plt.close(fig)
 
