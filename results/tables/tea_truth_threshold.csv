@@ -1,0 +1,3 @@
+﻿camera,n,base_ratio,per_batch,threshold,unit,fog_share,fog_share_x0_75,fog_share_x1_5,near_threshold_share
+石桌相機,54429,3.467,True,3.031,倍基準亮度,0.197,0.254,0.149,0.073
+頂笨子相機,8508,1.806,True,2.152,倍基準亮度,0.153,0.217,0.126,0.049

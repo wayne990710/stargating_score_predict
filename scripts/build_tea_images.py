@@ -13,6 +13,7 @@
   python scripts/build_tea_images.py index
   python scripts/build_tea_images.py stats --cam ShiZhuo --step 10      # 20:00 到 04:55 每 10 分鐘
   python scripts/build_tea_images.py stats --cam DingBenZi --step 60    # 只取整點
+  python scripts/build_tea_images.py dusk --cam ShiZhuo                 # 檢查相機時鐘用的黃昏影像
 """
 import argparse
 import io
@@ -145,15 +146,28 @@ def image_stats(path):
     return dict(err=err)
 
 
-def run_stats(cam, step, h0, h1):
+def run_stats(cam, step, h0, h1, dusk=False):
     idx = pd.read_csv(OUT / "tea_image_index.csv.gz", parse_dates=["t_est"])
     d = idx[idx.cam == cam].copy()
     hr = d.t_est.dt.hour
-    night = (hr >= h0) | (hr < h1)
-    # 預估時間可能差幾秒，四捨五入到 5 分鐘後再挑
-    m = d.t_est.dt.round("5min").dt.minute
-    d = d[night & (m % step == 0)]
-    out = OUT / f"tea_image_stats_{cam}.csv"
+    if dusk:
+        # 檢查相機時鐘用：每個批次挑第 3 天與中間那一天，16:30 到 19:30 每 5 分鐘一張
+        day = d.t_est.dt.normalize()
+        keep = []
+        for b, g in d.groupby("batch"):
+            days = sorted(day[g.index].unique())
+            if len(days) >= 5:
+                keep += [(b, days[2]), (b, days[len(days) // 2])]
+        mins = hr * 60 + d.t_est.dt.minute
+        sel = pd.Series([k in set(keep) for k in zip(d.batch, day)], index=d.index)
+        d = d[sel & (mins >= 16 * 60 + 30) & (mins <= 19 * 60 + 30)]
+        out = OUT / f"tea_image_dusk_{cam}.csv"
+    else:
+        night = (hr >= h0) | (hr < h1)
+        # 預估時間可能差幾秒，四捨五入到 5 分鐘後再挑
+        m = d.t_est.dt.round("5min").dt.minute
+        d = d[night & (m % step == 0)]
+        out = OUT / f"tea_image_stats_{cam}.csv"
     done = set()
     if out.exists():
         prev = pd.read_csv(out)
@@ -184,7 +198,7 @@ def run_stats(cam, step, h0, h1):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["index", "stats"])
+    ap.add_argument("cmd", choices=["index", "stats", "dusk"])
     ap.add_argument("--cam", default="ShiZhuo")
     ap.add_argument("--step", type=int, default=10)
     ap.add_argument("--h0", type=int, default=20)
@@ -192,5 +206,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.cmd == "index":
         build_index()
+    elif a.cmd == "dusk":
+        run_stats(a.cam, a.step, a.h0, a.h1, dusk=True)
     else:
         run_stats(a.cam, a.step, a.h0, a.h1)
