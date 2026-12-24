@@ -30,8 +30,17 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 TEA_DIR = pathlib.Path(os.environ.get("TEA_DIR", "D:/alishan_tea_raw"))
 OUT = TEA_DIR / "processed"
-DRIVE = pathlib.Path(os.environ.get(
-    "TEA_DRIVE", r"G:\My Drive\阿里山山石園 縮時影像與氣象站資料（黃倬英教授研究室提供）"))
+def _drive():
+    """共用資料夾在 Google Drive 電腦版串流磁碟上的位置。可用環境變數 TEA_DRIVE 指定。"""
+    if os.environ.get("TEA_DRIVE"):
+        return pathlib.Path(os.environ["TEA_DRIVE"])
+    hits = sorted(pathlib.Path("G:/My Drive").glob("阿里山山石園*"))
+    if not hits:
+        raise SystemExit("找不到影像資料夾，請設定環境變數 TEA_DRIVE")
+    return hits[0]
+
+
+DRIVE = _drive()
 CAMS = {"ShiZhuo": "SY_Mt.ShiZhuo_tlv", "DingBenZi": "SY_Mt.DingBenZi_tlv"}
 WORKERS = 48
 
